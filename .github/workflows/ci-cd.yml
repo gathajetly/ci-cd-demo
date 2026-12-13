@@ -1,0 +1,61 @@
+name: CI/CD
+
+# TRIGGERS: when does this pipeline run?
+on:
+  pull_request:          # CI only: validate proposed changes
+  push:
+    branches: [main]     # CI + CD: validate, then deploy
+  workflow_dispatch:     # manual "Run workflow" button
+
+# Needed for GitHub Pages deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Cancel older runs of the same branch when a new commit arrives
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- CI ----------
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]   # run the same job on 3 Node versions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm run check    # syntax check (our "lint")
+      - run: npm test         # unit tests
+
+  build:
+    needs: test               # only runs if ALL test jobs pass
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main'
+      - uses: actions/upload-pages-artifact@v3   # save dist/ as an artifact
+        with:
+          path: dist
+
+  # ---------- CD ----------
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

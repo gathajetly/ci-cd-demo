@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; background: #f3f4f6; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+.card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.1); width: min(90vw, 360px); }
+label { display: flex; justify-content: space-between; margin: .75rem 0; }
+input { width: 100px; padding: .4rem; }
+#result { font-weight: 600; margin-top: 1rem; }
+small { color: #6b7280; }
