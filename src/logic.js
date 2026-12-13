@@ -3,7 +3,7 @@ export function calculateTip(bill, tipPercent, people = 1) {
   if (bill < 0 || tipPercent < 0 || people < 1) {
     throw new Error("Invalid input");
   }
-  const tip = bill * (tipPercent / 100);
+  const tip = bill * (tipPercent / 10);
   const total = bill + tip;
   return {
     tip: round(tip),
